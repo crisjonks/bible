@@ -21,10 +21,10 @@ function route(p){var s=p.split("/").filter(Boolean),i;
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Holy Bible</title>
 <meta name="theme-color" content="#fdfcf8">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -35,16 +35,47 @@ function route(p){var s=p.split("/").filter(Boolean),i;
 html[data-th=sepia]{--surround:#cdbf9c;--page:#f1e6cc;--ink:#3a2c18;--red:#b3261e;--mut:#85734f;--rule:#d9c9a2}
 html[data-th=dark]{--surround:#0f0e0d;--page:#1a1917;--ink:#dad5c9;--red:#ff5c4d;--mut:#8c867a;--rule:#33312d;color-scheme:dark}
 *{box-sizing:border-box}
-html{background:var(--surround);-webkit-text-size-adjust:100%;overflow-anchor:none}
-body{margin:0;color:var(--ink);overflow-anchor:none;font-family:var(--ui)}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+html{background:var(--surround);-webkit-text-size-adjust:100%}
+body{overflow:hidden;overscroll-behavior:none;color:var(--ink);font-family:var(--ui)}
 button,input{font:inherit;color:inherit}
 button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-
-#doc{max-width:42rem;margin:0 auto;min-height:100vh;background:var(--page);padding-bottom:10rem;border-inline:1px solid var(--rule)}
 .msg{text-align:center;color:var(--mut);padding:6rem 1rem}
 
-/* front page: front.png, with a plain cover if the image is missing */
-.cv{scroll-margin-top:0}
+/* top bar: tap anywhere on it for the contents */
+#bar{position:fixed;top:0;left:0;right:0;z-index:5;width:100%;height:calc(3rem + env(safe-area-inset-top));padding:env(safe-area-inset-top) 1rem 0;display:flex;align-items:center;justify-content:center;gap:.5rem;background:var(--page);border:0;border-bottom:1px solid var(--rule);cursor:pointer;font-size:1.05rem}
+#bar svg{width:.8rem;height:.8rem;opacity:.6}
+#prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--red)}
+
+/* the open book */
+#stage{position:fixed;left:0;right:0;bottom:0;top:calc(3rem + env(safe-area-inset-top));touch-action:manipulation;user-select:text}
+#sheet{position:absolute;left:50%;background:var(--page);box-shadow:0 0 0 1px var(--rule),0 14px 44px rgba(0,0,0,.14)}
+#sheet.two::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.07) 50%,transparent)}
+@media(max-width:600px){#sheet{box-shadow:none}}
+#clip{position:absolute;overflow:hidden}
+#flow{column-fill:auto;column-rule:1px solid var(--rule);font-family:var(--tx);font-size:var(--fs);line-height:1.6;text-align:justify;hyphens:auto;-webkit-hyphens:auto;transition:transform .34s ease}
+#flow.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#flow{transition:none}#flow.fade{animation:none}}
+.tt{font-family:var(--ui);text-align:center;font-size:1.2em;font-weight:400;font-style:italic;margin:0 0 .9em;break-after:avoid}
+.bn{font-family:var(--ui);text-align:center;font-size:1.65em;font-weight:500;line-height:1.2;margin:.1em 0 .8em;break-after:avoid}
+.ch{margin-bottom:1em}
+.ch p{margin:0 0 .15em;orphans:2;widows:2}
+.cn{float:left;font-size:3em;line-height:.8;font-weight:700;margin:.1em .1em 0 0}
+sup{font-size:.6em;line-height:0;color:var(--mut);margin:0 .18em 0 .1em;cursor:pointer;padding:0 .1em}
+.j{color:var(--red)}
+.nd{font-variant:small-caps;text-transform:lowercase;letter-spacing:.05em}
+.hl{background:rgba(214,170,60,.3)}
+.end{font-family:var(--ui);text-align:center;font-style:italic;color:var(--mut);margin-top:2rem}
+#pg{position:fixed;left:0;right:0;bottom:0;height:calc(32px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mut);pointer-events:none}
+.nv{position:fixed;top:50%;transform:translateY(-50%);z-index:4;display:none;background:none;border:0;font-size:2.6rem;line-height:1;color:var(--mut);cursor:pointer;padding:.6rem .9rem}
+#pv{left:.4rem}#nx{right:.4rem}
+@media(min-width:900px){.nv{display:block}}
+
+/* front page */
+#cover{position:fixed;inset:0;z-index:1;overflow-y:auto;background:var(--surround)}
+.cvin{max-width:42rem;min-height:100%;margin:0 auto;background:var(--page);border-inline:1px solid var(--rule);padding-bottom:6rem}
 .frame{position:relative;padding-top:calc(3rem + env(safe-area-inset-top));background:var(--page)}
 .front{display:block;width:100%;height:auto}
 .fb{display:none}
@@ -55,9 +86,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
 .frame.nofront .go{position:static;transform:none;margin-top:3.2rem;background:none;color:#d3b06a;border-color:#d3b06a99}
 .cross{width:2.4rem;height:3.6rem}
 .fb h1{font-size:clamp(3.2rem,14vw,5.2rem);font-weight:400;letter-spacing:.14em;text-transform:uppercase;line-height:1.05;margin:1.8rem 0 1.6rem}
-.fb p{margin:0}
-.v1{font-size:1.25rem;font-style:italic}
-.v2{margin-top:.5rem!important;opacity:.7}
+.fb p{margin:0;font-size:1.25rem;font-style:italic}
 .toc{padding:4.5rem clamp(1.25rem,6vw,3.5rem) 3rem}
 .toc h2{text-align:center;font-weight:400;font-size:1.9rem;margin:0 0 1rem}
 .toc h3{font-weight:400;font-style:italic;font-size:1.2rem;margin:2.2rem 0 .7rem;padding-bottom:.3rem;border-bottom:1px solid var(--rule)}
@@ -65,35 +94,15 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
 .toc li{break-inside:avoid;padding:.22rem 0}
 .toc a{color:var(--ink);text-decoration:none}
 .toc a:hover{color:var(--red)}
-
-/* text */
-.ch{font-family:var(--tx);padding:0 clamp(1.25rem,6vw,3.5rem);margin-bottom:2.2rem;font-size:var(--fs);line-height:1.7;scroll-margin-top:3.5rem}
-.tt{font-family:var(--ui);text-align:center;font-size:1.8rem;font-weight:400;font-style:italic;margin:6rem 0 0}
-.bn{font-family:var(--ui);text-align:center;font-size:2.1rem;font-weight:500;margin:4.5rem 0 2.2rem}
-.ch p{margin:0 0 .2em}
-.ch.pp p{margin:0 0 .85em}
-.cn{float:left;font-size:3.3em;line-height:.8;font-weight:700;margin:.1em .12em 0 0}
-sup{font-size:.6em;line-height:0;color:var(--mut);margin:0 .18em 0 .12em;cursor:pointer;padding:0 .1em}
-.j{color:var(--red)}
-.nd{font-variant:small-caps;text-transform:lowercase;letter-spacing:.05em}
-.hl{background:rgba(214,170,60,.3)}
-.end{font-family:var(--ui);text-align:center;font-style:italic;color:var(--mut);margin-top:3rem}
-
-/* header */
-#bar{position:fixed;top:0;left:0;right:0;z-index:5;height:calc(3rem + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(.4rem,env(safe-area-inset-right)) 0 max(.4rem,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:.2rem;background:var(--page);border-bottom:1px solid var(--rule);transition:transform .2s}
-#bar.hide{transform:translateY(-100%)}
-#bar button{background:none;border:0;padding:.6rem .6rem;cursor:pointer;font-size:1rem;white-space:nowrap}
-#mid{display:flex;align-items:center;min-width:0}
-#pos{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--red)}
-#toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);z-index:12;background:var(--ink);color:var(--page);padding:.5rem 1rem;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:3rem;transform:translateX(-50%);z-index:12;background:var(--ink);color:var(--page);padding:.5rem 1rem;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 
 /* contents panel */
 #menu{position:fixed;inset:0;z-index:9;display:none;overflow-y:auto;background:var(--page);padding:calc(.5rem + env(safe-area-inset-top)) 1.25rem 4rem}
 #menu.on{display:block}
 #menu .in{max-width:42rem;margin:0 auto}
-#menu h3{font-weight:400;font-size:1rem;color:var(--mut);margin:2rem 0 .6rem;padding-bottom:.3rem;border-bottom:1px solid var(--rule)}
+#menu h3{font-weight:400;font-size:1rem;color:var(--mut);margin:1.8rem 0 .6rem;padding-bottom:.3rem;border-bottom:1px solid var(--rule)}
+#menu p.t{margin:1rem 0 .2rem;font-style:italic}
 #close{display:block;margin:0 0 0 auto;background:none;border:0;padding:.6rem .2rem;cursor:pointer}
 #gf{display:flex;gap:.5rem}
 #gi{flex:1;min-width:0;padding:.6rem .8rem;background:none;border:1px solid var(--rule);border-radius:3px;font-size:1rem}
@@ -106,165 +115,162 @@ summary{padding:.7rem 0;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 .chs{display:flex;flex-wrap:wrap;gap:.4rem;padding:.2rem 0 1rem}
 .chs button{min-width:2.7rem;padding:.4rem .2rem}
-.note{color:var(--mut);font-size:.9rem;margin-top:2rem}
 </style>
 </head>
 <body>
-<header id="bar">
- <button id="open">Contents</button>
- <div id="mid"><button id="pv" aria-label="Previous chapter">‹</button><span id="pos">Holy Bible</span><button id="nx" aria-label="Next chapter">›</button></div>
- <button id="ver"></button>
- <div id="prog"></div>
-</header>
-<main id="doc"><p class="msg">Loading…</p></main>
+<button id="bar" aria-label="Open contents"><span id="pos">Holy Bible</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="prog"></span></button>
+<p class="msg" id="msg">Loading…</p>
+<div id="cover" hidden></div>
+<main id="stage" hidden><div id="sheet"><div id="clip"><div id="flow"></div></div></div></main>
+<button class="nv" id="pv" aria-label="Previous page" hidden>‹</button>
+<button class="nv" id="nx" aria-label="Next page" hidden>›</button>
+<div id="pg" hidden></div>
 <div id="toast"></div>
 <nav id="menu"><div class="in">
  <button id="close">Close</button>
- <h3>Go to</h3>
- <form id="gf"><input id="gi" placeholder="Mark 1:15" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Go to a passage"><button>Go</button></form>
- <h3>Version</h3><div class="opts" id="vers"></div>
- <h3>Text</h3><div class="opts" id="look"></div>
+ <form id="gf"><input id="gi" placeholder="Go to — Mark 1:15" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Go to a passage"><button>Go</button></form>
+ <h3>View</h3><div class="opts" id="look"></div>
  <h3>Books</h3><div id="books"></div>
- <p class="note">The King James Version and the World English Bible are in the public domain. Words of Jesus are in red. Tap a verse number to copy a link to that verse.</p>
 </div></nav>
 <script>
-const $=s=>document.querySelector(s),doc=$("#doc"),BASE=R.base;
+const $=s=>document.querySelector(s),BASE=R.base;
 const slug=b=>N[b].toLowerCase().replace(/ /g,"-");
-const V=[{id:"KJV",n:"King James Version",f:"data/kjv.json"},{id:"WEB",n:"World English Bible",f:"data/web.json"}];
-let S={t:"KJV",b:-1,c:1,v:0,fs:19,th:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"};
-try{Object.assign(S,JSON.parse(localStorage.bible3||"{}"))}catch{}
-const save=()=>{try{localStorage.bible3=JSON.stringify(S)}catch{}};
+let S={b:-1,c:1,v:0,pages:1,th:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"};
+try{Object.assign(S,JSON.parse(localStorage.bible4||"{}"))}catch{}
+const save=()=>{try{localStorage.bible4=JSON.stringify(S)}catch{}};
 history.scrollRestoration="manual";
 
-const D={};let BI=[],CI=[],OFF=[],CC=[],TOTAL=0;
-function index(d){CC=d.books.map(b=>b.length);BI=[];CI=[];OFF=[];TOTAL=0;
- CC.forEach((n,b)=>{OFF.push(TOTAL);for(let c=1;c<=n;c++){BI.push(b);CI.push(c)}TOTAL+=n})}
-const G=(b,c)=>OFF[b]+c-1;
-const link=(b,c,v)=>BASE+slug(b)+"/"+c+(v?"/"+v:"");
+let D=null,CC=[],OFF=[],TOTAL=0;
+const link=(b,c,v)=>BASE+slug(b)+"/"+c+(v>1?"/"+v:"");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function fmt(v){
+ return esc(v).replace(/\{/g,'<span class="j">').replace(/\}/g,"</span>").replace(/\[/g,"<i>").replace(/\]/g,"</i>")
+  .replace(/\b(LORD|GOD|JEHOVAH)\b/g,'<span class="nd">$1</span>')}
 
 function apply(){
- const r=document.documentElement;r.dataset.th=S.th;r.style.setProperty("--fs",S.fs+"px");
+ document.documentElement.dataset.th=S.th;
  $("meta[name=theme-color]").content={light:"#fdfcf8",sepia:"#f1e6cc",dark:"#1a1917"}[S.th];
- $("#ver").textContent=S.t;
- $("#vers").innerHTML=V.map(v=>`<button data-t="${v.id}" aria-pressed="${v.id==S.t}">${v.id} · ${v.n}</button>`).join("");
  $("#look").innerHTML=["light","sepia","dark"].map(t=>`<button data-th="${t}" aria-pressed="${t==S.th}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")
-  +`<button data-fs="-1">Smaller</button><button data-fs="1">Larger</button>`}
+  +[[1,"One page"],[2,"Two pages"]].map(([n,t])=>`<button data-pg="${n}" aria-pressed="${S.pages==n}">${t}</button>`).join("")}
 
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-function fmt(v,kjv){
- let s=esc(v).replace(/\{/g,'<span class="j">').replace(/\}/g,"</span>");
- if(kjv)s=s.replace(/\[/g,"<i>").replace(/\]/g,"</i>");
- return s.replace(/\b(LORD|GOD|JEHOVAH)\b/g,'<span class="nd">$1</span>')}
+/* ---- the book: columns that run down the left and continue to the right ---- */
+const flow=$("#flow"),sheet=$("#sheet"),clip=$("#clip");
+let screen="",cur=-1,page=0,nP=1,n=1,gap=28,step=0,colStep=0,VS=[],dirty=true;
 
-function cover(){
- const li=(a,z)=>N.slice(a,z).map((n,i)=>`<li><a href="${slug(a+i)}/1" data-b="${a+i}" data-c="1">${n}</a></li>`).join("");
- const go=S.b>=0?`<a class="go" href="${link(S.b,S.c,S.v).slice(BASE.length)}" data-b="${S.b}" data-c="${S.c}" data-v="${S.v||0}">Continue reading · ${N[S.b]} ${S.c}${S.v>1?":"+S.v:""}</a>`:"";
- return `<div class="cv" data-g="-1"><div class="frame"><img class="front" src="front.png" alt="Holy Bible" decoding="async" onerror="this.parentNode.classList.add('nofront')">
-  <div class="fb"><svg class="cross" viewBox="0 0 40 60" aria-hidden="true"><path d="M17 0h6v18h17v6H23v36h-6V24H0v-6h17z" fill="currentColor"/></svg>
-  <h1>Holy<br>Bible</h1><p class="v1">${D[S.t].name}</p><p class="v2">The Old and New Testaments</p></div>${go}</div>
-  <div class="toc"><h2>Contents</h2><h3>The Old Testament</h3><ul>${li(0,39)}</ul><h3>The New Testament</h3><ul>${li(39,66)}</ul></div></div>`}
+function bookHtml(b){
+ let h="";
+ if(b==0)h+='<h1 class="tt">The Old Testament</h1>';
+ if(b==39)h+='<h1 class="tt">The New Testament</h1>';
+ h+=`<h2 class="bn">${N[b]}</h2>`;
+ D.books[b].forEach((ch,ci)=>{const c=ci+1;
+  h+=`<div class="ch" data-c="${c}"><span class="cn">${c}</span>`;
+  ch.forEach((v,i)=>{if(v.trim())h+=`<p class="vs" id="b${b}c${c}v${i+1}">${i?`<sup>${i+1}</sup>`:""}${fmt(v)}</p>`});
+  h+="</div>"});
+ if(b==65)h+='<p class="end">Here ends the Holy Bible.</p>';
+ return h}
 
-function chHtml(g){
- if(g<0)return cover();
- const b=BI[g],c=CI[g],d=D[S.t],kjv=d.id=="KJV";
- let h="",open=0;
- d.books[b][c-1].forEach((v,i)=>{
-  const par=v[0]=="¶";if(par)v=v.slice(1);
-  if(!v.trim())return;
-  const inner=(i?`<sup>${i+1}</sup>`:"")+fmt(v,kjv),id=`b${b}c${c}v${i+1}`;
-  if(!d.para)h+=`<p class="vs" id="${id}">${inner}</p>`;
-  else{if(par||!open){if(open)h+="</p>";h+="<p>";open=1}h+=`<span class="vs" id="${id}">${inner} </span>`}});
- if(open)h+="</p>";
- let head="";
- if(c==1&&b==0)head+='<h1 class="tt">The Old Testament</h1>';
- if(c==1&&b==39)head+='<h1 class="tt">The New Testament</h1>';
- if(c==1)head+=`<h2 class="bn">${N[b]}</h2>`;
- return `<div class="ch${d.para?" pp":""}" id="b${b}c${c}" data-g="${g}">${head}<span class="cn">${c}</span>${h}${g==TOTAL-1?'<p class="end">Here ends the Holy Bible.</p>':""}</div>`}
+function layout(){
+ const sw=innerWidth,sh=innerHeight,barH=$("#bar").offsetHeight,P=S.pages,phone=sw<=600;
+ const W=Math.floor(Math.min(sw>=900?sw-130:sw,P==1?760:1500));
+ const top=phone?0:10,H=sh-barH-top-(phone?34:40);
+ const padX=sw<500?18:34,padY=phone?14:26;
+ const cpp=W/P>=560?2:1;n=P*cpp;
+ const Wi=W-2*padX,Hi=H-2*padY,colW=(Wi-(n-1)*gap)/n;
+ step=Wi+gap;colStep=colW+gap;
+ Object.assign(sheet.style,{width:W+"px",height:H+"px",marginLeft:-W/2+"px",top:top+"px"});
+ Object.assign(clip.style,{left:padX+"px",right:padX+"px",top:padY+"px",bottom:padY+"px"});
+ Object.assign(flow.style,{width:Wi+"px",height:Hi+"px",columnCount:n,columnGap:gap+"px"});
+ document.documentElement.style.setProperty("--fs",Math.max(13,Math.min(20,Math.round(colW/17)))+"px");
+ sheet.classList.toggle("two",P==2)}
 
-/* windowed continuous scroll: a few chapters are in the page at a time, more are added as you scroll */
-let lo=0,hi=-1,busy=0,curg=-1,lastY=0,tick=0,ut=0,st=0;
-const chEl=g=>doc.querySelector(`[data-g="${g}"]`);
-const H=()=>document.documentElement.scrollHeight;
-function setWindow(g){lo=Math.max(-1,g-1);hi=Math.min(TOTAL-1,g+3);let h="";for(let i=lo;i<=hi;i++)h+=chHtml(i);doc.innerHTML=h}
-function fill(){
- if(busy||!TOTAL)return;busy=1;
- while(hi<TOTAL-1&&H()-scrollY-innerHeight<2.5*innerHeight)doc.insertAdjacentHTML("beforeend",chHtml(++hi));
- while(lo>-1&&scrollY<2.5*innerHeight){const h0=H();doc.insertAdjacentHTML("afterbegin",chHtml(--lo));scrollBy(0,H()-h0)}
- while(hi-lo>18&&lo<curg-10){const h0=H();doc.firstElementChild.remove();lo++;scrollBy(0,H()-h0)}
- while(hi-lo>18&&hi>curg+12){doc.lastElementChild.remove();hi--}
- busy=0}
+function measure(){
+ flow.style.transition="none";
+ nP=Math.max(1,Math.ceil((flow.scrollWidth+gap)/step-.001));
+ const fl=flow.getBoundingClientRect().left;
+ VS=[...flow.querySelectorAll(".vs")].map(e=>{const m=e.id.match(/c(\d+)v(\d+)/);
+  return{c:+m[1],v:+m[2],k:Math.round((e.getBoundingClientRect().left-fl)/colStep)}})}
 
-function place(g,b,c,v){
- document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
- let el=v&&document.getElementById(`b${b}c${c}v${v}`);
- if(el){el.classList.add("hl");el.scrollIntoView({block:"center"})}
- else if(g<0)scrollTo(0,0);
- else chEl(g).scrollIntoView({block:"start"});
- $("#bar").classList.remove("hide");lastY=scrollY;
- fill();track()}
+function renderBook(b,fade){
+ cur=b;flow.innerHTML=bookHtml(b);layout();measure();dirty=false;
+ if(fade){flow.classList.remove("fade");void flow.offsetWidth;flow.classList.add("fade")}}
+
+function setPage(p,anim,fixed){
+ page=Math.max(0,Math.min(nP-1,p));
+ flow.style.transition=anim?"":"none";
+ flow.style.transform=`translateX(${-page*step}px)`;
+ const k0=page*n;let i=VS.findIndex(x=>x.k>=k0);
+ if(i<0)i=VS.length-1;else if(VS[i].k>=k0+n&&i>0)i--;
+ const x=fixed||VS[i];
+ S.b=cur;S.c=x.c;S.v=x.v;
+ $("#pos").textContent=N[cur]+" "+x.c;document.title=N[cur]+" "+x.c+" · Holy Bible";
+ $("#pg").textContent=S.pages==2?`${page*2+1}–${page*2+2} / ${nP*2}`:`${page+1} / ${nP}`;
+ $("#prog").style.width=(OFF[cur]+CC[cur]*page/nP)/TOTAL*100+"%";
+ if(!fixed){const u=link(cur,x.c,x.v);if(location.pathname!=u)history.replaceState(null,"",u)}
+ save()}
+
+function place(c,v,fixed){
+ const t=VS.find(x=>x.c==c&&x.v==Math.max(1,v))||VS.find(x=>x.c==c)||VS[0];
+ setPage(Math.floor(t.k/n),false,fixed?{c,v}:null)}
+
+function showScreen(s){
+ screen=s;$("#msg").hidden=true;
+ $("#cover").hidden=s!="cover";$("#stage").hidden=s!="read";
+ for(const e of["#pg","#pv","#nx"])$(e).hidden=s!="read";
+ if(s=="cover"){$("#pos").textContent="Holy Bible";document.title="Holy Bible";$("#prog").style.width="0"}}
 
 function go(b,c,v,push){
  c=Math.max(1,Math.min(c||1,CC[b]));
- const g=G(b,c);
  if(push&&location.pathname!=link(b,c,v))history.pushState(null,"",link(b,c,v));
- if(g<lo||g>hi||!chEl(g))setWindow(g);
- place(g,b,c,v);S.b=b;S.c=c;S.v=v||0;save()}
+ showScreen("read");
+ if(cur!==b||dirty)renderBook(b);
+ document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
+ if(v>0){const e=document.getElementById(`b${b}c${c}v${v}`);e&&e.classList.add("hl")}
+ place(c,v,true)}
+
+function turn(d){
+ if(screen!="read")return;
+ const p=page+d;
+ if(p>=nP){if(cur<65){renderBook(cur+1,true);setPage(0,false)}return}
+ if(p<0){if(cur>0){renderBook(cur-1,true);setPage(nP-1,false)}else goCover(true);return}
+ setPage(p,true)}
+
+function relayout(){
+ if(screen!="read"){dirty=true;return}
+ const c=S.c,v=S.v;layout();measure();dirty=false;place(c,v,false)}
+let rt=0;
+addEventListener("resize",()=>{dirty=true;clearTimeout(rt);rt=setTimeout(relayout,180)});
+
+/* ---- front page ---- */
+function coverHtml(){
+ const li=(a,z)=>N.slice(a,z).map((n,i)=>`<li><a href="${slug(a+i)}/1" data-b="${a+i}" data-c="1">${n}</a></li>`).join("");
+ const go=S.b>=0?`<a class="go" href="${link(S.b,S.c,S.v).slice(BASE.length)}" data-b="${S.b}" data-c="${S.c}" data-v="${S.v||0}">Continue reading · ${N[S.b]} ${S.c}${S.v>1?":"+S.v:""}</a>`:"";
+ return `<div class="cvin"><div class="frame"><img class="front" src="front.png" alt="Holy Bible" decoding="async" onerror="this.parentNode.classList.add('nofront')">
+  <div class="fb"><svg class="cross" viewBox="0 0 40 60" aria-hidden="true"><path d="M17 0h6v18h17v6H23v36h-6V24H0v-6h17z" fill="currentColor"/></svg>
+  <h1>Holy<br>Bible</h1><p>King James Version</p></div>${go}</div>
+  <div class="toc"><h2>Contents</h2><h3>The Old Testament</h3><ul>${li(0,39)}</ul><h3>The New Testament</h3><ul>${li(39,66)}</ul></div></div>`}
 function goCover(push){
  if(push&&location.pathname!=BASE)history.pushState(null,"",BASE);
- if(lo>-1)setWindow(-1);
- place(-1)}
-function step(d){const g=curg+d;if(g<-1||g>=TOTAL)return;g<0?goCover(true):go(BI[g],CI[g],0,true)}
+ $("#cover").innerHTML=coverHtml();showScreen("cover");$("#cover").scrollTop=0}
+$("#cover").onclick=e=>{
+ const a=e.target.closest("a[data-b]");
+ if(a){e.preventDefault();go(+a.dataset.b,+a.dataset.c,+a.dataset.v||0,true)}};
 
-function topVerse(){
- const el=chEl(curg);if(!el)return 0;const y=innerHeight*.3;
- for(const s of el.querySelectorAll(".vs"))if(s.getBoundingClientRect().bottom>y)return+s.id.split("v")[1];
- return 0}
-function track(){
- if(!TOTAL)return;
- const py=innerHeight*.3;let cur=doc.firstElementChild;
- for(const k of doc.children){if(k.getBoundingClientRect().top<=py)cur=k;else break}
- if(!cur||cur.dataset.g===undefined)return;
- const g=+cur.dataset.g,r=cur.getBoundingClientRect();curg=g;
- $("#prog").style.width=(g<0?0:Math.min(100,(g+Math.max(0,Math.min(1,(py-r.top)/Math.max(r.height,1))))/TOTAL*100))+"%";
- if(g<0){$("#pos").textContent="Holy Bible";document.title="Holy Bible";clearTimeout(ut);ut=setTimeout(()=>{if(curg<0&&location.pathname!=BASE)history.replaceState(null,"",BASE)},250)}
- else{
-  const b=BI[g],c=CI[g];$("#pos").textContent=N[b]+" "+c;document.title=N[b]+" "+c+" · Holy Bible";
-  S.b=b;S.c=c;clearTimeout(st);st=setTimeout(()=>{if(curg>=0)S.v=topVerse();save()},400);
-  clearTimeout(ut);ut=setTimeout(()=>{const p=route(location.pathname);if(p.b!==b||p.c!==c)history.replaceState(null,"",link(b,c))},250)}}
-
-addEventListener("scroll",()=>{
- const y=scrollY;
- if(y>lastY+6&&y>120)$("#bar").classList.add("hide");else if(y<lastY-6||y<120)$("#bar").classList.remove("hide");
- lastY=y;
- if(!tick)tick=requestAnimationFrame(()=>{tick=0;fill();track()})},{passive:true});
-addEventListener("popstate",()=>{const p=route(location.pathname);p.b!==undefined?go(p.b,p.c,p.v,false):goCover(false)});
-
-/* loading */
-async function load(id,first){
- const v=V.find(x=>x.id==id);
- if(!D[id]){
-  try{const r=await fetch(v.f);if(!r.ok)throw 0;D[id]=await r.json()}
-  catch{doc.innerHTML='<p class="msg">Couldn’t load the text. Check your connection and reload.</p>';return}}
- S.t=id;index(D[id]);apply();
- if(first){
-  const p=R.b!==undefined?R:null;
-  p?go(p.b,p.c,p.v,false):goCover(false)}
- else{const g=Math.max(curg,-1);setWindow(g);place(g,g<0?0:BI[g],g<0?0:CI[g],0)}
- save()}
-
-/* contents panel */
+/* ---- contents panel (tap the top bar) ---- */
 const menu=$("#menu"),show=on=>menu.classList.toggle("on",on);
 function buildBooks(){
  const row=b=>`<details data-b="${b}"><summary>${N[b]}</summary><div class="chs">${Array.from({length:CC[b]},(_,c)=>`<button data-b="${b}" data-c="${c+1}">${c+1}</button>`).join("")}</div></details>`;
- $("#books").innerHTML='<p style="margin:0 0 .3rem;font-style:italic">The Old Testament</p>'+N.slice(0,39).map((_,b)=>row(b)).join("")
-  +'<p style="margin:1.2rem 0 .3rem;font-style:italic">The New Testament</p>'+N.slice(39).map((_,i)=>row(i+39)).join("")}
+ $("#books").innerHTML='<p class="t">The Old Testament</p>'+N.slice(0,39).map((_,b)=>row(b)).join("")
+  +'<p class="t">The New Testament</p>'+N.slice(39).map((_,i)=>row(i+39)).join("")}
 function openMenu(){
+ if(!D)return;
  if(!$("#books").children.length)buildBooks();
  document.querySelectorAll("#books details").forEach(d=>d.open=false);
  document.querySelectorAll("#books [aria-current]").forEach(e=>e.removeAttribute("aria-current"));
- const b=curg<0?-1:BI[curg];
- if(b>=0){const d=document.querySelector(`#books details[data-b="${b}"]`);d.open=true;d.querySelector(`[data-c="${CI[curg]}"]`).setAttribute("aria-current","true");show(true);d.scrollIntoView({block:"center"})}
- else show(true)}
+ show(true);
+ if(screen=="read"){
+  const d=document.querySelector(`#books details[data-b="${cur}"]`);d.open=true;
+  d.querySelector(`[data-c="${S.c}"]`).setAttribute("aria-current","true");d.scrollIntoView({block:"center"})}
+ else menu.scrollTop=0}
 function parseRef(q){
  const m=q.trim().toLowerCase().match(/^([1-3]?\s*[a-z][a-z .]*?)\s*(?:(\d+)(?:\s*[:.]\s*(\d+))?)?$/);if(!m)return;
  const k=m[1].replace(/[ .]/g,""),ns=N.map(n=>n.toLowerCase().replace(/ /g,""));
@@ -273,31 +279,49 @@ function parseRef(q){
  return b<0?undefined:{b,c:+m[2]||1,v:+m[3]||0}}
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1600)};
 
-$("#open").onclick=openMenu;$("#ver").onclick=openMenu;$("#close").onclick=()=>show(false);
-$("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
+$("#bar").onclick=openMenu;$("#close").onclick=()=>show(false);
 $("#gf").onsubmit=e=>{e.preventDefault();const r=parseRef($("#gi").value);
  $("#gi").setAttribute("aria-invalid",!r);
  if(r){show(false);go(r.b,r.c,r.v,true);$("#gi").value=""}};
 menu.onclick=e=>{
  const d=e.target.dataset||{};
  if(d.c){show(false);go(+d.b,+d.c,0,true)}
- else if(d.t){if(d.t!=S.t){show(false);load(d.t)}}
  else if(d.th){S.th=d.th;apply();save()}
- else if(d.fs){S.fs=Math.max(15,Math.min(30,S.fs+2*d.fs));apply();save()}};
-doc.onclick=e=>{
- const a=e.target.closest("a[data-b]");
- if(a){e.preventDefault();go(+a.dataset.b,+a.dataset.c,+a.dataset.v||0,true);return}
+ else if(d.pg){S.pages=+d.pg;apply();save();relayout()}};
+
+/* ---- turning pages: swipe, arrows, edge taps, keys, wheel ---- */
+$("#pv").onclick=()=>turn(-1);$("#nx").onclick=()=>turn(1);
+$("#stage").onclick=e=>{
  const s=e.target.closest("sup");
  if(s){const m=s.parentElement.id.match(/^b(\d+)c(\d+)v(\d+)$/);if(!m)return;
   const u=link(+m[1],+m[2],+m[3]);history.replaceState(null,"",u);
   document.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));s.parentElement.classList.add("hl");
-  navigator.clipboard&&navigator.clipboard.writeText(location.origin+u).then(()=>toast("Link copied"),()=>toast("Link in address bar"))}};
+  navigator.clipboard&&navigator.clipboard.writeText(location.origin+u).then(()=>toast("Link copied"),()=>{});return}
+ if(String(getSelection()))return;
+ const r=sheet.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+ if(x<.14)turn(-1);else if(x>.86)turn(1)};
+let x0=0,y0=0,wl=0;
+$("#stage").addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+$("#stage").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)turn(dx<0?1:-1)},{passive:true});
+$("#stage").addEventListener("wheel",e=>{
+ e.preventDefault();if(Date.now()<wl)return;
+ const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(Math.abs(d)<15)return;wl=Date.now()+450;turn(d>0?1:-1)},{passive:false});
 addEventListener("keydown",e=>{
  if(e.key=="Escape")show(false);
  if(menu.classList.contains("on")||/INPUT/.test(document.activeElement.tagName))return;
- if(e.key=="ArrowRight")step(1);if(e.key=="ArrowLeft")step(-1)});
+ if(e.key=="ArrowRight"||e.key=="PageDown")turn(1);
+ if(e.key=="ArrowLeft"||e.key=="PageUp")turn(-1)});
+addEventListener("popstate",()=>{const p=route(location.pathname);p.b!==undefined?go(p.b,p.c,p.v,false):goCover(false)});
 
-apply();load(S.t,true);
+/* ---- start ---- */
+(async()=>{
+ try{const r=await fetch("data/kjv.json");if(!r.ok)throw 0;D=await r.json()}
+ catch{$("#msg").textContent="Couldn’t load the text. Check your connection and reload.";return}
+ CC=D.books.map(b=>b.length);let t=0;CC.forEach(x=>{OFF.push(t);t+=x});TOTAL=t;
+ apply();
+ R.b!==undefined?go(R.b,R.c,R.v,false):goCover(false)})();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js",{scope:BASE});
 </script>
 </body>
