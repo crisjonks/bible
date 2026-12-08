@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Holy Bible</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:Georgia,serif;text-align:center;padding:4rem 1rem;color:#333}</style>
+<script>
+// GitHub Pages sends unknown addresses here. If it is a Bible address like /mark/1/15,
+// hand it to the app (index.html), which opens that chapter without a page reload.
+var N="Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation".split(",");
+var SL={};N.forEach(function(x,i){SL[x.toLowerCase().replace(/ /g,"-")]=i});
+SL.psalm=18;SL["song-of-songs"]=21;SL["songs-of-solomon"]=21;SL.revelations=65;
+var p=location.pathname,s=p.split("/").filter(Boolean),i,ok=false;
+for(i=0;i<s.length;i++){if(SL[s[i].toLowerCase()]!==undefined&&(i+1==s.length||/^\d+$/.test(s[i+1]))){ok=true;break}}
+if(ok){var base="/"+s.slice(0,i).join("/")+(i?"/":"");
+ location.replace(base+"?r="+encodeURIComponent(p.slice(base.length)+location.search+location.hash))}
+</script></head>
+<body><p>Page not found.</p><p><a href="./">Open the Bible</a></p></body></html>
